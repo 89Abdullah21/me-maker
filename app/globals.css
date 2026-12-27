@@ -90,9 +90,9 @@
 
 /* Public portfolio themes */
 [data-theme] { background: var(--bg); color: var(--fg); }
-[data-theme="paper"] { --bg: #ffffff; --fg: #151938; --quiet: #555a78; --rule: #d9dcea; --band: #ffe45c; --band-fg: #151938; }
-[data-theme="night"] { --bg: #11142b; --fg: #f1f3ff; --quiet: #a9afd3; --rule: #313760; --band: #2a38e0; --band-fg: #ffffff; }
-[data-theme="blueprint"] { --bg: #2a38e0; --fg: #ffffff; --quiet: #dbdeff; --rule: #6b76f3; --band: #151938; --band-fg: #ffffff; }
+[data-theme="paper"] { --bg: #ffffff; --tint: #f2f4fa; --card: #ffffff; --fg: #151938; --quiet: #555a78; --rule: #d9dcea; --band: #ffe45c; --band-fg: #151938; }
+[data-theme="night"] { --bg: #11142b; --tint: #181c3a; --card: #20254b; --fg: #f1f3ff; --quiet: #a9afd3; --rule: #313760; --band: #2a38e0; --band-fg: #ffffff; }
+[data-theme="blueprint"] { --bg: #2a38e0; --tint: #2230c9; --card: #3b49ec; --fg: #ffffff; --quiet: #dbdeff; --rule: #6b76f3; --band: #151938; --band-fg: #ffffff; }
 [data-theme] :focus-visible { outline-color: var(--fg); }
 
 @media (prefers-reduced-motion: reduce) {

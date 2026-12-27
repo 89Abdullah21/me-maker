@@ -22,9 +22,9 @@ You attend a webinar, finish a course, ship a side project. You post two lines a
 
 ### A portfolio that shows its sources
 
-Select a highlighted skill to see the posts and projects behind it.
+Every page gets a header, a hero with your numbers, and a section for each thing you have: about, skills, work, writing, highlights and experience. Select a coloured skill to see the posts and projects behind it.
 
-<p align="center"><img src="docs/portfolio.png" alt="A portfolio page where the skill Passkeys is open, listing the two LinkedIn items behind it" width="100%"></p>
+<p align="center"><img src="docs/portfolio.png" alt="A portfolio page: a yellow hero with the name and four number tiles, an About section, and Skills where Passkeys is open, listing the two LinkedIn items behind it" width="100%"></p>
 
 ### Three looks, one click
 
