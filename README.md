@@ -133,6 +133,8 @@ You don't need to set up a database: a local one is created in `.data`. To turn 
 | `BETTER_AUTH_URL` | Your live address, such as `https://me-maker.vercel.app` |
 | `CRON_SECRET` | At least 16 random characters. Protects the daily check |
 
+Vercel applies settings only to new deployments, so redeploy after changing one. If something required is missing, the sign-in page names it.
+
 Writing is billed to your Vercel account. `AI_DAILY_LIMIT` caps requests per person per day (20 by default), and `AI_MODEL` switches models. Every option is explained in [`.env.example`](.env.example).
 
 ## Under the hood

@@ -5,11 +5,13 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { db, schema } from "./db";
+import { missingSettings } from "./setup";
 import { slugify } from "./text";
 
-export const auth = betterAuth({
+const create = () => betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || undefined,
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
@@ -19,13 +21,20 @@ export const auth = betterAuth({
   plugins: [nextCookies()],
 });
 
+let instance: ReturnType<typeof create> | undefined;
+/** Created on first use: Better Auth throws without a secret, which would take down every page importing this file. */
+export const auth = () => (instance ??= create());
+
 export const getUser = cache(async () => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth().api.getSession({ headers: await headers() });
   return session?.user ?? null;
 });
 
 export async function requireUser() {
-  const user = await getUser();
+  // Decide per request. Otherwise a build without settings would save the redirect below as a static page.
+  await connection();
+  // The sign-in page explains what is missing.
+  const user = missingSettings().length ? null : await getUser();
   if (!user) redirect("/sign-in");
   return user;
 }
