@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #151938;
+  --color-soft: #555a78;
+  --color-line: #d9dcea;
+  --color-wash: #f2f4fa;
+  --color-pen: #2a38e0;
+  --color-pen-deep: #1d28b4;
+  --color-danger: #b3261e;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), ui-serif, Georgia, serif;
+}
+
+/* One highlighter per source. The same colour means the same source everywhere. */
+:root {
+  --linkedin: #b9dcff;
+  --github: #b2efca;
+  --gmail: #ffc6d8;
+  --facebook: #d4ceff;
+  --feed: #ffe45c;
+  --note: #ffcf9f;
+}
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors disabled:opacity-55; }
+@utility btn-pen { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors disabled:opacity-55 bg-pen text-white hover:bg-pen-deep; }
+@utility btn-line { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors disabled:opacity-55 border border-ink/25 bg-white text-ink hover:border-ink; }
+@utility btn-text { @apply inline-flex min-h-9 items-center gap-1.5 text-[15px] font-semibold underline underline-offset-4 disabled:opacity-55 text-pen decoration-pen/30 hover:decoration-pen; }
+@utility btn-danger { @apply inline-flex min-h-9 items-center gap-1.5 text-[15px] font-semibold underline underline-offset-4 disabled:opacity-55 text-danger decoration-danger/30 hover:decoration-danger; }
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--feed); color: #151938; }
+}
+
+@layer components {
+  .field { @apply w-full rounded-lg border border-ink/25 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-soft/80 hover:border-ink/50 focus:border-pen focus:outline-2 focus:outline-offset-0 focus:outline-pen; }
+  .label { @apply mb-1.5 block text-[15px] font-semibold; }
+  .hint { @apply text-sm text-soft; }
+  .display { @apply font-extrabold tracking-[-0.035em] leading-[1.02]; }
+
+  .mark {
+    color: #151938;
+    background: linear-gradient(var(--hl), var(--hl)) 0 55% / 100% 86% no-repeat;
+    border-radius: 2px;
+    padding: 0.04em 0.18em;
+    margin: 0 -0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* At display sizes the stroke sits low, so it never covers the line above. */
+  .display .mark { background-size: 100% 66%; background-position: 0 72%; padding: 0 0.12em; margin: 0 -0.12em; }
+  .mark-draw { animation: draw 620ms cubic-bezier(0.3, 0.7, 0.2, 1) both; animation-delay: var(--delay, 0ms); }
+  @keyframes draw { from { background-size: 0% 66%; } }
+  .rise { animation: rise 380ms ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  .prose { @apply font-serif text-[1.1875rem] leading-[1.7]; }
+  .prose > * + * { margin-top: 1.15em; }
+  .prose h1, .prose h2, .prose h3 { @apply font-sans font-bold tracking-tight; line-height: 1.25; margin-top: 1.9em; }
+  .prose h1, .prose h2 { font-size: 1.4em; }
+  .prose h3 { font-size: 1.15em; }
+  .prose ul { list-style: disc; padding-left: 1.3em; }
+  .prose ol { list-style: decimal; padding-left: 1.4em; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose a { text-decoration: underline; text-underline-offset: 3px; }
+  .prose blockquote { font-style: italic; padding-left: 1.2em; border-left: 3px solid currentColor; }
+  .prose code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; }
+  .prose pre { overflow-x: auto; padding: 1em; border-radius: 8px; background: #151938; color: #fff; font-size: 0.9em; }
+  .prose table { display: block; overflow-x: auto; }
+  .prose th, .prose td { padding: 0.4em 1em 0.4em 0; text-align: left; border-bottom: 1px solid currentColor; }
+  .prose img { max-width: 100%; }
+}
+
+/* Public portfolio themes */
+[data-theme] { background: var(--bg); color: var(--fg); }
+[data-theme="paper"] { --bg: #ffffff; --fg: #151938; --quiet: #555a78; --rule: #d9dcea; }
+[data-theme="night"] { --bg: #11142b; --fg: #f1f3ff; --quiet: #a9afd3; --rule: #313760; }
+[data-theme="blueprint"] { --bg: #2a38e0; --fg: #ffffff; --quiet: #dbdeff; --rule: #6b76f3; }
+[data-theme] :focus-visible { outline-color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

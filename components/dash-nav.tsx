@@ -1,0 +1,37 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+
+const items = [
+  ["/dashboard", "Activity"], ["/dashboard/sources", "Sources"], ["/dashboard/portfolio", "Portfolio"],
+  ["/dashboard/writing", "Writing"], ["/dashboard/settings", "Settings"],
+] as const;
+
+export function DashNav() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Dashboard" className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      {items.map(([href, label]) => {
+        const on = href === "/dashboard" ? path === href : path.startsWith(href);
+        return (
+          <Link key={href} href={href} aria-current={on ? "page" : undefined}
+            className={`flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold ${on ? "bg-ink text-white" : "text-soft hover:text-ink"}`}>
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function SignOut() {
+  const router = useRouter();
+  return (
+    <button type="button" className="text-[15px] font-semibold text-soft hover:text-ink"
+      onClick={async () => { await authClient.signOut(); router.push("/"); router.refresh(); }}>
+      Sign out
+    </button>
+  );
+}

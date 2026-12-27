@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
+
+export function AuthForm({ mode }: { mode: "in" | "up" }) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const up = mode === "up";
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const { error } = up
+      ? await authClient.signUp.email({ name: data.name.trim(), email: data.email, password: data.password })
+      : await authClient.signIn.email({ email: data.email, password: data.password });
+    if (error) {
+      setBusy(false);
+      setError(error.status === 429 ? "Too many attempts. Wait a minute and try again."
+        : error.status >= 500 || !error.message ? "We couldn’t reach the server. Try again in a moment." : error.message);
+      return;
+    }
+    router.push(up ? "/dashboard/sources" : "/dashboard");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5">
+      {up && (
+        <div>
+          <label className="label" htmlFor="name">Your name</label>
+          <input className="field" id="name" name="name" autoComplete="name" required maxLength={80} />
+        </div>
+      )}
+      <div>
+        <label className="label" htmlFor="email">Email</label>
+        <input className="field" id="email" name="email" type="email" autoComplete="email" required />
+      </div>
+      <div>
+        <label className="label" htmlFor="password">Password</label>
+        <input className="field" id="password" name="password" type="password" autoComplete={up ? "new-password" : "current-password"} minLength={up ? 8 : undefined} required aria-describedby={up ? "pw" : undefined} />
+        {up && <p id="pw" className="hint mt-1.5">At least 8 characters</p>}
+      </div>
+      {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
+      <button className="btn-pen w-full" disabled={busy}>{busy ? "One moment…" : up ? "Create account" : "Sign in"}</button>
+      <p className="text-soft">
+        {up ? "Already have an account? " : "New here? "}
+        <Link className="btn-text" href={up ? "/sign-in" : "/sign-up"}>{up ? "Sign in" : "Create an account"}</Link>
+      </p>
+    </form>
+  );
+}
