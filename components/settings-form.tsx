@@ -18,7 +18,7 @@ export function SettingsForm({ initial, email, host }: { initial: { handle: stri
   const [v, setV] = useState(initial);
   return (
     <>
-      <form className="mt-10 max-w-2xl space-y-10" onSubmit={(e) => { e.preventDefault(); act("save", () => saveSettings(v), () => "Saved."); }}>
+      <form className="panel mt-8 max-w-3xl space-y-10" onSubmit={(e) => { e.preventDefault(); act("save", () => saveSettings(v), () => "Saved."); }}>
         <fieldset>
           <legend className="mb-3 text-xl font-bold tracking-tight">Writing articles</legend>
           <div className="divide-y divide-line border-y border-line">
@@ -58,7 +58,7 @@ function DeleteAccount({ email }: { email: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className="mt-16 max-w-2xl border-t border-line pt-8">
+    <section className="panel mt-5 max-w-3xl">
       <h2 className="text-xl font-bold tracking-tight">Delete account</h2>
       <p className="mt-2 text-soft">Removes {email}, your page, every article and everything read from your sources. This can’t be undone.</p>
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={async (e) => {

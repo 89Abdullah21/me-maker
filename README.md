@@ -20,20 +20,33 @@ You attend a webinar, finish a course, ship a side project. You post two lines a
 
 ## See it
 
-<table>
-  <tr><td><img src="docs/home.png" alt="The me-maker home page, showing a short LinkedIn post next to the article written from it"></td></tr>
-  <tr><td align="center"><b>Two lines in, an article out.</b> Matching highlights show which facts came from the original post.</td></tr>
-</table>
+### A portfolio that shows its sources
+
+Select a highlighted skill to see the posts and projects behind it.
+
+<p align="center"><img src="docs/portfolio.png" alt="A portfolio page where the skill Passkeys is open, listing the two LinkedIn items behind it" width="100%"></p>
+
+### Three looks, one click
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/portfolio.png" alt="A portfolio page where the skill Passkeys is open, listing the two LinkedIn items behind it"></td>
+    <td width="33%"><img src="docs/look-paper.png" alt="Paper look: white page, yellow header"></td>
+    <td width="33%"><img src="docs/look-night.png" alt="Night look: dark page, blue header"></td>
+    <td width="33%"><img src="docs/look-blueprint.png" alt="Blueprint look: blue page, dark header"></td>
+  </tr>
+  <tr><td align="center"><b>Paper</b></td><td align="center"><b>Night</b></td><td align="center"><b>Blueprint</b></td></tr>
+</table>
+
+### Drafts that ask instead of inventing
+
+Type what you did and get an article. If a detail is missing, you get a question.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/activity.png" alt="The activity page, with a box asking What did you do today?"></td>
     <td width="50%"><img src="docs/editor.png" alt="The article editor, with questions about missing details beside the draft"></td>
   </tr>
-  <tr>
-    <td valign="top"><b>A portfolio that shows its sources.</b> Select a highlighted skill to see the posts and projects behind it.</td>
-    <td valign="top"><b>Drafts that ask instead of inventing.</b> If a detail is missing, you get a question.</td>
-  </tr>
+  <tr><td align="center"><b>1. Say what happened</b></td><td align="center"><b>2. Answer, edit, publish</b></td></tr>
 </table>
 
 <sub>Screenshots use a made-up person and example text.</sub>
@@ -50,9 +63,9 @@ flowchart LR
     E --> G["Published<br/>on your page"]
     C --> G
 
-    classDef in fill:#b9dcff,stroke:#151938,color:#151938
-    classDef mid fill:#ffe45c,stroke:#151938,color:#151938
-    classDef out fill:#b2efca,stroke:#151938,color:#151938
+    classDef in fill:#b9dcff,stroke:#2a38e0,color:#151938,stroke-width:2px
+    classDef mid fill:#ffe45c,stroke:#2a38e0,color:#151938,stroke-width:2px
+    classDef out fill:#b2efca,stroke:#2a38e0,color:#151938,stroke-width:2px
     class A in
     class B,D,E,F mid
     class C,G out
@@ -68,14 +81,16 @@ You choose how much happens without you:
 
 ## Sources
 
-| | Source | What it reads | How it connects |
-|:-:|---|---|---|
-| 🟦 | **LinkedIn** | Posts, jobs, skills, certificates | Upload your data export, or paste a post |
-| 🟩 | **GitHub** | Public projects, releases, contributions | Username, checked daily |
-| 🟨 | **Blog or feed** | Medium, Substack, Dev.to, YouTube, any RSS | Address, checked daily |
-| 🟥 | **Gmail** | Certificates and event registrations | Google sign-in, once you add Google keys |
-| 🟪 | **Facebook** | Your own posts | Upload your data export |
-| 🟧 | **Note** | Whatever you did today | Type it in |
+<p align="center"><img src="docs/sources.png" alt="The six sources: LinkedIn, GitHub, Gmail, blog or feed, Facebook and notes. Details are in the table below." width="100%"></p>
+
+| Source | How it connects | Updates |
+|---|---|---|
+| **LinkedIn** | Upload your data export, or paste a post | When you add something |
+| **GitHub** | Username | Daily |
+| **Blog or feed** | Address of any site with RSS | Daily |
+| **Gmail** | Google sign-in, once you add Google keys | Daily |
+| **Facebook** | Upload your data export | When you add something |
+| **Note** | Type it in | When you add something |
 
 **Private by default.** LinkedIn and Facebook exports are opened in your browser, so messages and contacts never leave your device. Gmail access is limited to one search, and email subjects never appear on public pages.
 

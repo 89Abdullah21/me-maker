@@ -17,7 +17,7 @@ export function DashNav() {
         const on = href === "/dashboard" ? path === href : path.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={on ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold ${on ? "bg-ink text-white" : "text-soft hover:text-ink"}`}>
+            className={`flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold ${on ? "bg-[var(--feed)] text-ink" : "text-white/80 hover:text-white"}`}>
             {label}
           </Link>
         );
@@ -29,7 +29,7 @@ export function DashNav() {
 export function SignOut() {
   const router = useRouter();
   return (
-    <button type="button" className="text-[15px] font-semibold text-soft hover:text-ink"
+    <button type="button" className="text-[15px] font-semibold text-white/80 hover:text-white"
       onClick={async () => { await authClient.signOut(); router.push("/"); router.refresh(); }}>
       Sign out
     </button>

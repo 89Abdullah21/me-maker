@@ -7,7 +7,7 @@ import { day } from "@/lib/text";
 import { providerName, type Provider, type Result } from "@/lib/types";
 import { Notice } from "./notice";
 import { readFacebookExport, readLinkedInExport } from "./read-export";
-import { SourceTag } from "./ui";
+import { SourceIcon } from "./glyph";
 import { useAction } from "./use-action";
 
 type Connected = { id: string; provider: Provider; label: string; mode: string; error: string | null; synced: string | null; items: number };
@@ -20,7 +20,7 @@ export function Sources({ connected, oauth, notice }: { connected: Connected[]; 
   return (
     <>
       <Notice message={notice} className="mt-6" />
-      <div className="mt-10 border-t border-ink">
+      <div className="mt-8 space-y-5">
         <Row provider="linkedin" connected={of("linkedin")} about="Posts, jobs, education, skills and certificates.">
           {oauth.linkedin && (
             <div className="mb-6">
@@ -79,12 +79,13 @@ export function Sources({ connected, oauth, notice }: { connected: Connected[]; 
 function Row({ provider, about, connected, children }: { provider: Provider; about: string; connected: Connected[]; children: ReactNode }) {
   const { act, busy, message } = useAction();
   return (
-    <section className="grid gap-x-10 gap-y-5 border-b border-line py-8 md:grid-cols-[1fr_1.7fr]" aria-label={providerName[provider]}>
-      <div>
-        <h2 className="[&_.mark]:text-xl"><SourceTag provider={provider} /></h2>
-        <p className="mt-2 max-w-xs text-soft">{about}</p>
+    <section className="grid overflow-hidden rounded-3xl bg-white md:grid-cols-[1fr_2fr]" aria-label={providerName[provider]}>
+      <div className="p-6 sm:p-7" style={{ background: `var(--${provider})` }}>
+        <SourceIcon of={provider} className="size-12 rounded-2xl !bg-white" />
+        <h2 className="mt-4 text-2xl font-extrabold tracking-tight">{providerName[provider]}</h2>
+        <p className="mt-1 max-w-xs">{about}</p>
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 p-6 sm:p-7">
         {connected.map((c) => (
           <div key={c.id} className="mb-6 rounded-xl bg-wash px-5 py-3.5">
             <div className="flex flex-wrap items-center justify-between gap-x-5">

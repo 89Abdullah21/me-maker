@@ -36,6 +36,8 @@
   button, [role="button"], select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; border-radius: 3px; }
+  .on-dark :focus-visible { outline-color: var(--feed); }
+  .on-dark .bg-white :focus-visible { outline-color: var(--color-pen); }
   ::selection { background: var(--feed); color: #151938; }
 }
 
@@ -58,6 +60,12 @@
   .display .mark { background-size: 100% 66%; background-position: 0 72%; padding: 0 0.12em; margin: 0 -0.12em; }
   .mark-draw { animation: draw 620ms cubic-bezier(0.3, 0.7, 0.2, 1) both; animation-delay: var(--delay, 0ms); }
   @keyframes draw { from { background-size: 0% 66%; } }
+  /* Landing collage: the outer layer follows the pointer, the inner one flies in. */
+  .collage { --mx: 0; --my: 0; }
+  .scrap { transform: translate(calc(var(--mx) * var(--depth)), calc(var(--my) * var(--depth))); transition: transform 180ms ease-out; }
+  .scrap-in { transform: rotate(var(--turn)); animation: land 760ms cubic-bezier(0.2, 0.9, 0.25, 1.05) both; animation-delay: var(--delay); }
+  @keyframes land { from { opacity: 0; transform: translate(var(--from)) rotate(calc(var(--turn) * 5)); } }
+  .panel { @apply rounded-3xl bg-white p-5 sm:p-8; }
   .rise { animation: rise 380ms ease-out both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
@@ -80,9 +88,9 @@
 
 /* Public portfolio themes */
 [data-theme] { background: var(--bg); color: var(--fg); }
-[data-theme="paper"] { --bg: #ffffff; --fg: #151938; --quiet: #555a78; --rule: #d9dcea; }
-[data-theme="night"] { --bg: #11142b; --fg: #f1f3ff; --quiet: #a9afd3; --rule: #313760; }
-[data-theme="blueprint"] { --bg: #2a38e0; --fg: #ffffff; --quiet: #dbdeff; --rule: #6b76f3; }
+[data-theme="paper"] { --bg: #ffffff; --fg: #151938; --quiet: #555a78; --rule: #d9dcea; --band: #ffe45c; --band-fg: #151938; }
+[data-theme="night"] { --bg: #11142b; --fg: #f1f3ff; --quiet: #a9afd3; --rule: #313760; --band: #2a38e0; --band-fg: #ffffff; }
+[data-theme="blueprint"] { --bg: #2a38e0; --fg: #ffffff; --quiet: #dbdeff; --rule: #6b76f3; --band: #151938; --band-fg: #ffffff; }
 [data-theme] :focus-visible { outline-color: var(--fg); }
 
 @media (prefers-reduced-motion: reduce) {

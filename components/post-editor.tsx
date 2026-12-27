@@ -44,8 +44,8 @@ export function PostEditor({ post, href, from, ai }: Props) {
   });
 
   return (
-    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1fr_19rem]">
-      <div className="min-w-0">
+    <div className="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
+      <div className="panel min-w-0">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <button className="btn-line" onClick={() => setPreview(!preview)}>{preview ? "Edit" : "Preview"}</button>
           <span className="grow" />
@@ -76,10 +76,10 @@ export function PostEditor({ post, href, from, ai }: Props) {
         )}
       </div>
 
-      <aside className="space-y-9 lg:pt-1">
-        <section>
+      <aside className="space-y-5">
+        <section className="rounded-3xl p-6" style={{ background: v.gaps.length ? "var(--feed)" : "var(--linkedin)" }}>
           <h2 className="text-lg font-bold tracking-tight">{v.gaps.length ? "Questions for you" : "Change something"}</h2>
-          {v.gaps.length > 0 && <p className="hint mt-1">Answer any that you can, then rewrite. Skip the rest.</p>}
+          {v.gaps.length > 0 && <p className="mt-1 text-sm">Answer any that you can, then rewrite. Skip the rest.</p>}
           <div className="mt-4 space-y-4">
             {v.gaps.map((g, i) => (
               <label key={g.question} className="block text-[15px] font-semibold">{g.question}
@@ -95,8 +95,8 @@ export function PostEditor({ post, href, from, ai }: Props) {
             {!ai && <p className="hint">Rewriting is off until an AI key is added to the app.</p>}
           </div>
         </section>
-        {from.length > 0 && <section className="text-[15px] [&_a]:text-pen"><h2 className="mb-3 text-lg font-bold tracking-tight">Based on</h2><EvidenceList evidence={from} /></section>}
-        <button className="btn-danger" disabled={pending} onClick={() => confirm("Delete this article? This can’t be undone.") && act("delete", () => deletePost(id), () => { setDirty(false); router.push("/dashboard/writing"); })}>Delete article</button>
+        {from.length > 0 && <section className="rounded-3xl bg-white p-6 text-[15px] [&_a]:text-pen"><h2 className="mb-3 text-lg font-bold tracking-tight">Based on</h2><EvidenceList evidence={from} /></section>}
+        <button className="btn-danger px-6" disabled={pending} onClick={() => confirm("Delete this article? This can’t be undone.") && act("delete", () => deletePost(id), () => { setDirty(false); router.push("/dashboard/writing"); })}>Delete article</button>
       </aside>
     </div>
   );

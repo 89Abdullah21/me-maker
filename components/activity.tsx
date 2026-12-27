@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { capture, refresh, setHidden, write } from "@/app/dashboard/actions";
 import { day } from "@/lib/text";
 import { providerName, type Provider } from "@/lib/types";
 import { Notice } from "./notice";
-import { SourceTag } from "./ui";
+import { SourceIcon } from "./glyph";
+import { FIRST_NOTE } from "./landing";
 import { useAction } from "./use-action";
 
 type CaptureFrom = "note" | "linkedin" | "facebook";
@@ -18,6 +19,14 @@ export function Capture({ canWrite }: { canWrite: boolean }) {
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [from, setFrom] = useState<CaptureFrom>("note");
+
+  // Picks up a note typed on the home page before signing up.
+  useEffect(() => {
+    try {
+      const waiting = localStorage.getItem(FIRST_NOTE);
+      if (waiting) { setText(waiting); localStorage.removeItem(FIRST_NOTE); }
+    } catch { /* Storage can be blocked. */ }
+  }, []);
 
   function save(thenWrite: boolean) {
     act(thenWrite ? "write" : "save", async () => {
@@ -51,7 +60,7 @@ export function Capture({ canWrite }: { canWrite: boolean }) {
           {busy === "write" ? "Writing, about a minute…" : "Write an article"}
         </button>
       </div>
-      {!canWrite && <p className="hint mt-3">Article writing is off until an AI key is added to the app. Saving works without it.</p>}
+      {!canWrite && <p className="mt-3 text-sm">Article writing is off until an AI key is added to the app. Saving works without it.</p>}
       <Notice message={message} className="mt-3" />
     </form>
   );
@@ -71,7 +80,7 @@ export function ActivityList({ items, canWrite, canRefresh, total }: { items: It
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <section className="mt-12">
+    <section className="panel mt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold tracking-tight">Activity</h2>
         {canRefresh && (
@@ -97,11 +106,12 @@ export function ActivityList({ items, canWrite, canRefresh, total }: { items: It
 
       <ul className="mt-5 divide-y divide-line border-t border-line">
         {shown.map((i) => (
-          <li key={i.id} className={`grid grid-cols-[auto_1fr] gap-x-4 py-5 ${i.hidden ? "opacity-60" : ""}`}>
-            <input type="checkbox" className="mt-1 size-5 accent-pen" aria-label={`Select “${i.title}”`} checked={picked.includes(i.id)} disabled={i.hidden || !canWrite} onChange={() => toggle(i.id)} />
+          <li key={i.id} className={`grid grid-cols-[auto_auto_1fr] gap-x-4 py-5 ${i.hidden ? "opacity-60" : ""}`}>
+            <input type="checkbox" className="mt-3 size-5 accent-pen" aria-label={`Select “${i.title}”`} checked={picked.includes(i.id)} disabled={i.hidden || !canWrite} onChange={() => toggle(i.id)} />
+            <SourceIcon of={i.provider} className="size-11 rounded-xl" />
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><SourceTag provider={i.provider} /><span className="hint">{i.kind.charAt(0).toUpperCase() + i.kind.slice(1)}{i.date && `, ${day(i.date)}`}</span></p>
-              <h3 className="mt-1.5 text-lg leading-snug font-semibold break-words">{i.title}</h3>
+              <p className="hint"><span className="font-semibold text-ink">{providerName[i.provider]}</span> <span>{i.kind.charAt(0).toUpperCase() + i.kind.slice(1)}{i.date && `, ${day(i.date)}`}</span></p>
+              <h3 className="mt-0.5 text-lg leading-snug font-bold break-words">{i.title}</h3>
               {i.body && i.body !== i.title && <p className="mt-1 line-clamp-2 break-words text-soft">{i.body.startsWith(i.title) ? i.body.slice(i.title.length).trim() : i.body}</p>}
               <div className="mt-1.5 flex flex-wrap gap-x-5">
                 {i.url && <a className="btn-text text-sm" href={i.url} target="_blank" rel="noopener noreferrer">Open original</a>}

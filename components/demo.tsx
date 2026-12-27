@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { SourceIcon } from "./glyph";
 import { providerName, type Provider } from "@/lib/types";
 
 /** Text with linked phrases: a string is plain, [n, text] is phrase n. The same n on both sides is the same fact. */
@@ -52,7 +53,7 @@ export function Demo() {
         onPointerEnter={() => setLit(r[0])}
         onPointerLeave={() => setLit(null)}
         className={`mark transition-shadow ${drawn ? "mark-draw" : ""} ${lit === r[0] ? "shadow-[0_3px_0_0_var(--color-ink)]" : ""}`}
-        style={{ "--hl": `var(--${s.from})`, "--delay": `${200 + r[0] * 260}ms` } as CSSProperties}
+        style={{ "--hl": drawn ? `var(--${s.from})` : "#ffffff", "--delay": `${200 + r[0] * 260}ms` } as CSSProperties}
       >{r[1]}</span>
     ));
 
@@ -68,18 +69,18 @@ export function Demo() {
         ))}
       </div>
 
-      <div className="mt-5 grid overflow-hidden rounded-2xl border border-ink md:grid-cols-[5fr_7fr]" aria-live="polite">
-        <div className="bg-wash p-6 sm:p-8">
-          <p className="hint">From {providerName[s.from]}. {s.when}</p>
-          <p key={at} className="rise mt-5 text-[17px] leading-[1.75] whitespace-pre-line">{render(s.raw, false)}</p>
+      <div className="mt-5 grid overflow-hidden rounded-3xl shadow-[0_30px_70px_-30px_rgb(21_25_56/0.45)] ring-1 ring-line md:grid-cols-[5fr_7fr]" aria-live="polite">
+        <div className="p-6 transition-colors duration-300 sm:p-9" style={{ background: `var(--${s.from})` }}>
+          <div className="flex items-center gap-3"><SourceIcon of={s.from} className="size-12 rounded-2xl !bg-white" /><p className="text-sm font-semibold">{providerName[s.from]}<br />{s.when}</p></div>
+          <p key={at} className="rise mt-7 text-xl leading-[1.7] whitespace-pre-line">{render(s.raw, false)}</p>
         </div>
-        <div className="border-t border-ink bg-white p-6 sm:p-10 md:min-h-[27rem] md:border-t-0 md:border-l">
+        <div className="bg-white p-6 sm:p-10 md:min-h-[29rem]">
           <div key={at} className="rise">
-            <h3 className="text-[1.7rem] leading-[1.12] font-bold tracking-[-0.025em]">{s.title}</h3>
+            <h3 className="text-[2rem] leading-[1.08] font-extrabold tracking-[-0.025em]">{s.title}</h3>
             <div className="mt-5 space-y-4 font-serif text-[1.0625rem] leading-[1.75]">
               {s.article.map((p, i) => <p key={i}>{render(p, true)}</p>)}
             </div>
-            <p className="mt-6 border-t border-line pt-4 text-[15px]"><strong className="font-semibold">It asks:</strong> {s.question}</p>
+            <p className="mt-6 border-t border-line pt-4 text-[15px]"><strong className="font-bold">It asks:</strong> {s.question}</p>
           </div>
         </div>
       </div>

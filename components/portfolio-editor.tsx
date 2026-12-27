@@ -79,7 +79,7 @@ export function PortfolioEditor({ portfolio, theme: savedTheme, published, url, 
       </div>
       <Notice message={message} className="mt-5" />
 
-      <div className="mt-10 space-y-12">
+      <div className="panel mt-8 space-y-12">
         <fieldset>
           <legend className="label">Look</legend>
           <div className="flex flex-wrap gap-3">

@@ -20,12 +20,12 @@ export default async function Page() {
       <h1 className="display text-4xl sm:text-5xl">Writing</h1>
       <p className="mt-4 text-lg text-soft">{mode} <Link className="btn-text min-h-0" href="/dashboard/settings">Change</Link></p>
       {posts.length === 0 ? (
-        <div className="mt-12 border-t border-ink pt-6">
+        <div className="panel mt-8">
           <p className="text-lg">No articles yet. Pick something from your activity, or type what you did today.</p>
           <Link className="btn-pen mt-5" href="/dashboard">Go to activity</Link>
         </div>
       ) : (
-        <ul className="mt-10 divide-y divide-line border-t border-ink">
+        <ul className="panel mt-8 divide-y divide-line !py-2">
           {posts.map((p) => {
             const open = p.gaps.filter((g) => !g.answer).length;
             return (

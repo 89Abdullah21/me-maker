@@ -34,15 +34,19 @@ export default async function Page({ params }: Props) {
   const home = profile.published && profile.portfolio ? `/@${profile.handle}` : null;
   return (
     <div data-theme={profile.theme} className="min-h-dvh">
-      <main className="mx-auto max-w-[44rem] px-5 pt-8 pb-24 sm:px-8">
+      <main>
+        <article>
+        <header className="bg-[var(--band)] text-[var(--band-fg)]"><div className="mx-auto max-w-[56rem] px-5 pt-8 pb-12 sm:px-8 sm:pb-16">
         <p className="text-lg font-bold tracking-tight">{home ? <Link href={home} className="hover:underline">{name}</Link> : name}</p>
-        <article className="mt-16 sm:mt-24">
-          <h1 className="text-[clamp(2.3rem,6.5vw,3.9rem)] leading-[1.03] font-extrabold tracking-[-0.035em] break-words">{post.title}</h1>
-          <p className="mt-6 mb-12 text-[var(--quiet)]">{day(post.publishedAt)}, {readingMinutes(post.body)} minute read</p>
+          <h1 className="mt-16 sm:mt-24 text-[clamp(2.3rem,6.5vw,3.9rem)] leading-[1.03] font-extrabold tracking-[-0.035em] break-words">{post.title}</h1>
+          <p className="mt-6 font-semibold">{day(post.publishedAt)}, {readingMinutes(post.body)} minute read</p>
+        </div></header>
+        <div className="mx-auto max-w-[56rem] px-5 pt-12 pb-20 sm:px-8"><div className="max-w-[42rem]">
           <Markdown>{post.body}</Markdown>
-        </article>
         {post.tags.length > 0 && <p className="mt-14 border-t border-[var(--rule)] pt-5 text-[15px] text-[var(--quiet)]">Topics: {post.tags.join(", ")}</p>}
         {home && <p className="mt-6"><Link href={home} className="font-semibold underline underline-offset-4">More from {name}</Link></p>}
+        </div></div>
+        </article>
       </main>
     </div>
   );

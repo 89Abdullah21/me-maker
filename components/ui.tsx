@@ -43,6 +43,17 @@ export function Sourced({ children, evidence, className = "" }: { children: Reac
   );
 }
 
+/** The same evidence as a plain disclosure, for cards that already carry the source's colour. */
+export function Basis({ evidence }: { evidence: Evidence[] }) {
+  if (!evidence.length) return null;
+  return (
+    <details className="relative mt-5 text-[15px]">
+      <summary className="font-semibold underline underline-offset-4">Based on {providerName[evidence[0].provider]}</summary>
+      <div className="absolute left-0 z-20 mt-2 w-72 max-w-full rounded-xl bg-ink p-4 text-sm text-white shadow-xl"><EvidenceList evidence={evidence} /></div>
+    </details>
+  );
+}
+
 export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
   return (
     <ul className="space-y-2.5">

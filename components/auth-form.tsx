@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FIRST_NOTE } from "@/components/landing";
 import { authClient } from "@/lib/auth-client";
 
 export function AuthForm({ mode }: { mode: "in" | "up" }) {
@@ -25,7 +26,9 @@ export function AuthForm({ mode }: { mode: "in" | "up" }) {
         : error.status >= 500 || !error.message ? "We couldn’t reach the server. Try again in a moment." : error.message);
       return;
     }
-    router.push(up ? "/dashboard/sources" : "/dashboard");
+    let waiting = false;
+    try { waiting = Boolean(localStorage.getItem(FIRST_NOTE)); } catch { /* Storage can be blocked. */ }
+    router.push(up && !waiting ? "/dashboard/sources" : "/dashboard");
     router.refresh();
   }
 

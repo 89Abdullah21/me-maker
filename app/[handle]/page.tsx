@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { Sourced } from "@/components/ui";
+import { SourceIcon } from "@/components/glyph";
+import { Basis, Sourced } from "@/components/ui";
 import { findPerson, mayView, publishedPosts } from "@/lib/public";
 import { site } from "@/lib/site";
 import { day, httpUrl } from "@/lib/text";
@@ -45,16 +46,17 @@ export default async function Page({ params }: Props) {
       {!person.profile.published && (
         <p className="bg-[var(--feed)] px-5 py-2.5 text-center text-[15px] font-semibold text-ink">Preview. Only you can see this. <Link className="underline underline-offset-2" href="/dashboard/portfolio">Edit or publish</Link></p>
       )}
-      <main className="mx-auto max-w-5xl px-5 sm:px-8">
-        <header className="pt-16 pb-14 sm:pt-28 sm:pb-20">
+      <main>
+        <header className="bg-[var(--band)] text-[var(--band-fg)]"><div className="mx-auto max-w-5xl px-5 pt-20 pb-14 sm:px-8 sm:pt-36 sm:pb-20">
           <h1 className="display text-[clamp(3rem,11vw,7.5rem)] break-words">{p.name}</h1>
           {p.headline && <p className="mt-6 max-w-3xl text-2xl leading-snug font-semibold sm:text-3xl">{p.headline}</p>}
           {p.bio && <p className="mt-7 max-w-2xl font-serif text-xl leading-[1.65] whitespace-pre-line">{p.bio}</p>}
-          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[var(--quiet)]">
+          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
             {p.location && <span>{p.location}</span>}
             {p.links.filter((l) => httpUrl(l.url)).map((l) => <a key={l.url} href={l.url} target="_blank" rel="me noopener noreferrer" className="font-semibold underline underline-offset-4">{l.label}</a>)}
           </p>
-        </header>
+        </div></header>
+        <div className="mx-auto max-w-5xl px-5 pt-4 sm:px-8 [&>section:first-child]:border-t-0">
 
         {p.skills.length > 0 && (
           <Section title="Skills">
@@ -67,11 +69,13 @@ export default async function Page({ params }: Props) {
 
         {p.projects.length > 0 && (
           <Section title="Work">
-            <ul className="space-y-9">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {p.projects.map((x, i) => (
-                <li key={i}>
-                  <h3 className="text-2xl leading-tight font-bold tracking-tight break-words"><Sourced evidence={x.evidence}>{x.title}</Sourced></h3>
-                  {x.description && <p className="mt-2 max-w-2xl text-lg leading-relaxed">{x.description}</p>}
+                <li key={i} className={`flex min-h-64 flex-col rounded-3xl p-6 text-ink ${p.projects.length % 2 && i === 0 ? "sm:col-span-2" : ""}`} style={{ background: `var(--${x.evidence[0]?.provider ?? "note"})` }}>
+                  <SourceIcon of={x.evidence[0]?.provider ?? "note"} className="size-12 rounded-2xl !bg-white" />
+                  <h3 className="mt-auto pt-8 text-2xl leading-tight font-extrabold tracking-tight break-words">{x.title}</h3>
+                  {x.description && <p className="mt-2 max-w-xl leading-relaxed">{x.description}</p>}
+                  <Basis evidence={x.evidence} />
                 </li>
               ))}
             </ul>
@@ -130,6 +134,7 @@ export default async function Page({ params }: Props) {
             </ul>
           </Section>
         )}
+        </div>
       </main>
       <footer className="mx-auto max-w-5xl px-5 pt-6 pb-12 text-[15px] text-[var(--quiet)] sm:px-8">Made with <Link href="/" className="font-semibold underline underline-offset-4">{site.name}</Link></footer>
     </div>

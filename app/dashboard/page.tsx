@@ -30,19 +30,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
 
   return (
     <>
-      <h1 className="display mb-6 text-4xl sm:text-5xl">What did you do today?</h1>
-      <Capture canWrite={aiReady()} />
+      <section className="rounded-3xl p-5 sm:p-9" style={{ background: "var(--note)" }}>
+        <h1 className="display mb-6 text-4xl sm:text-6xl">What did you do today?</h1>
+        <Capture canWrite={aiReady()} />
+      </section>
 
       {next && (
-        <p className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-4 text-lg">
-          {next.text} <Link className="btn-text" href={next.href}>{next.label}</Link>
+        <p className="mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 rounded-3xl bg-pen px-5 py-5 text-lg font-semibold text-white sm:px-9">
+          {next.text} <Link className="btn bg-white text-ink hover:bg-[var(--feed)]" href={next.href}>{next.label}</Link>
         </p>
       )}
 
       {drafts.length > 0 && (
-        <section className="mt-12">
+        <section className="panel mt-5">
           <h2 className="text-xl font-bold tracking-tight">Drafts waiting for you</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
+          <ul className="mt-3 divide-y divide-line border-t border-line">
             {drafts.map((d) => {
               const open = d.gaps.filter((g) => !g.answer).length;
               return (

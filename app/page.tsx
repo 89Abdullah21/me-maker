@@ -1,108 +1,123 @@
 import Link from "next/link";
+import { Collage } from "@/components/collage";
 import { Demo } from "@/components/demo";
-import { Logo, Mark, SourceTag } from "@/components/ui";
+import { SourceIcon } from "@/components/glyph";
+import { AskDemo, LookPicker, StartHere } from "@/components/landing";
+import { Logo } from "@/components/ui";
 import { site } from "@/lib/site";
-import type { Provider } from "@/lib/types";
+import { providerName, type Provider } from "@/lib/types";
 
-const sources: { from: Provider; reads: string; how: string }[] = [
-  { from: "linkedin", reads: "Your posts, jobs, skills and certificates", how: "Upload the data export LinkedIn gives you, or paste a post as you publish it. Your messages never leave your device." },
-  { from: "github", reads: "Public projects, releases and contributions", how: "Connects once, then checks every day." },
-  { from: "gmail", reads: "Certificates and event registrations", how: "Runs one narrow search. Subjects never appear on your public page." },
-  { from: "feed", reads: "Anything with a feed: Medium, Substack, Dev.to, YouTube", how: "Give it the address. New pieces show up daily." },
-  { from: "facebook", reads: "Your own posts", how: "Upload the export Facebook gives you. Only posts are read." },
-  { from: "note", reads: "Whatever happened today", how: "Type two sentences. That’s enough to start an article." },
+const h2 = "display text-[clamp(2.4rem,5.4vw,4.4rem)]";
+
+const sources: { from: Provider; reads: string; how: string; wide?: boolean }[] = [
+  { from: "linkedin", wide: true, reads: "Your posts, jobs, skills and certificates", how: "Upload the data export LinkedIn gives you, or paste a post as you publish it. Your messages never leave your device." },
+  { from: "github", reads: "Public projects, releases and contributions", how: "Connects once, then checks daily." },
+  { from: "gmail", reads: "Certificates and event registrations", how: "One narrow search. Subjects are never made public." },
+  { from: "feed", reads: "Medium, Substack, Dev.to, YouTube", how: "Give it the address. New pieces show up daily." },
+  { from: "facebook", reads: "Your own posts", how: "Upload Facebook’s export. Only posts are read." },
+  { from: "note", wide: true, reads: "Whatever happened today", how: "Type two sentences. That’s enough to start an article." },
 ];
 
 export default function Home() {
   return (
     <>
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <Logo />
-        <nav className="flex items-center gap-5" aria-label="Main">
-          <a href="#sources" className="hidden text-[15px] font-semibold hover:underline sm:inline">Sources</a>
-          <Link href="/sign-in" className="text-[15px] font-semibold hover:underline">Sign in</Link>
-          <Link href="/sign-up" className="btn-pen max-sm:hidden">Create your page</Link>
-        </nav>
-      </header>
+      <div className="on-dark overflow-hidden bg-pen text-white">
+        <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+          <Logo />
+          <nav className="flex items-center gap-6 text-[15px] font-semibold" aria-label="Main">
+            <a href="#sources" className="hidden hover:underline sm:inline">Sources</a>
+            <a href="#looks" className="hidden hover:underline sm:inline">Looks</a>
+            <Link href="/sign-in" className="hover:underline">Sign in</Link>
+          </nav>
+        </header>
+        <section className="mx-auto grid max-w-7xl items-center gap-x-10 gap-y-14 px-5 pt-10 pb-20 sm:px-8 lg:grid-cols-[1.080fr_1fr] lg:pt-6 lg:pb-24">
+          <div>
+            <h1 className="display text-[clamp(3.1rem,6.7vw,6rem)]">
+              You did the work.<br />
+              <span className="mark mark-draw" style={{ "--hl": "var(--feed)", "--delay": "250ms" } as React.CSSProperties}>Here’s the <span className="whitespace-nowrap">write-up.</span></span>
+            </h1>
+            <p className="mt-8 max-w-[33rem] text-xl leading-normal text-white/90">
+              {site.name} gathers what you’ve already posted, shipped and finished into a portfolio. Then it writes an article each time you do something worth telling.
+            </p>
+            <Link href="/sign-up" className="btn mt-9 min-h-14 bg-white px-8 text-lg text-ink hover:bg-[var(--feed)]">Create your page</Link>
+          </div>
+          <Collage />
+        </section>
+      </div>
 
       <main>
-        <section className="mx-auto max-w-6xl px-5 pt-12 pb-20 sm:px-8 sm:pt-20 sm:pb-28">
-          <h1 className="display text-[clamp(2.9rem,8vw,6.9rem)]">
-            You did the work.<br />
-            <span className="mark mark-draw" style={{ "--hl": "var(--feed)", "--delay": "250ms" } as React.CSSProperties}>Here’s the <span className="whitespace-nowrap">write-up.</span></span>
-          </h1>
-          <div className="mt-9 flex flex-col gap-7 sm:mt-12 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[34rem] text-xl leading-normal text-soft">
-              {site.name} builds your portfolio from what you’ve already posted, shipped and finished. Then it writes an article each time you do something worth telling.
-            </p>
-            <Link href="/sign-up" className="btn-pen min-h-13 self-start px-7 text-base md:self-auto">Create your page</Link>
-          </div>
-          <div className="mt-16 sm:mt-20"><Demo /></div>
+        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className={`${h2} max-w-4xl`}>Two lines in. An article out.</h2>
+          <div className="mt-10"><Demo /></div>
         </section>
 
-        <section className="bg-ink text-white">
-          <div className="mx-auto grid max-w-6xl gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+        <section id="looks" className="on-dark bg-ink text-white">
+          <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.200fr] lg:items-center">
             <div>
-              <h2 className="display text-[clamp(2.2rem,5vw,3.9rem)]">A portfolio that shows its sources</h2>
+              <h2 className={h2}>A portfolio that shows its sources</h2>
               <p className="mt-6 max-w-[30rem] text-lg leading-relaxed text-white/80">
                 Anyone can list a skill. On your page, a highlighted claim opens to the project, post or certificate behind it. Projects and highlights with nothing behind them stay off the page.
               </p>
             </div>
-            <figure>
-              <div className="rounded-2xl bg-white p-7 text-ink sm:p-10">
-                <p className="text-4xl font-extrabold tracking-[-0.035em]">Noor Haddad</p>
-                <p className="mt-2 text-lg text-soft">Security engineer who writes things down</p>
-                <p className="mt-7 flex flex-wrap gap-x-4 gap-y-2.5 text-lg font-semibold">
-                  <Mark from="github">Python</Mark><Mark from="linkedin">Passkeys</Mark><Mark from="gmail">Incident response</Mark><Mark from="github">Threat modelling</Mark><Mark from="feed">Technical writing</Mark>
-                </p>
-                <div className="mt-4 max-w-sm rounded-lg bg-ink p-4 text-sm text-white">
-                  <SourceTag provider="linkedin" /> <span className="ml-1.5 opacity-75">12 May 2026</span>
-                  <p className="mt-1.5">“We finished moving the team to passkeys. Three things I’d do differently…”</p>
-                </div>
-                <div className="mt-7 border-t border-line pt-5">
-                  <p className="font-bold">Latest writing</p>
-                  <p className="mt-1.5 font-serif text-lg">Three weeks with no passwords</p>
-                </div>
-              </div>
-              <figcaption className="mt-3 text-sm text-white/70">An example page. Noor isn’t a real person.</figcaption>
-            </figure>
+            <LookPicker />
           </div>
         </section>
 
-        <section id="sources" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20 sm:px-8 sm:py-28">
-          <h2 className="display max-w-3xl text-[clamp(2.2rem,5vw,3.9rem)]">Connect what you use. Skip what you don’t.</h2>
-          <dl className="mt-12 border-t border-ink">
+        <section id="sources" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className={`${h2} max-w-4xl`}>Connect what you use. Skip what you don’t.</h2>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sources.map((s) => (
-              <div key={s.from} className="grid gap-x-8 gap-y-2 border-b border-line py-6 md:grid-cols-[11rem_1fr_1.3fr] md:items-baseline">
-                <dt className="text-xl"><span className="[&_.mark]:text-xl"><SourceTag provider={s.from} /></span></dt>
-                <dd className="text-lg font-semibold">{s.reads}</dd>
-                <dd className="text-soft">{s.how}</dd>
-              </div>
+              <li key={s.from} className={`relative flex min-h-72 flex-col overflow-hidden rounded-3xl p-6 ${s.wide ? "sm:col-span-2" : ""}`} style={{ background: `var(--${s.from})` }}>
+                <SourceIcon of={s.from} className="size-14 rounded-2xl !bg-white" />
+                {s.wide && <SourceIcon of={s.from} className="absolute -top-8 -right-8 size-64 rotate-12 !bg-transparent opacity-15" />}
+                <h3 className="mt-auto pt-8 text-2xl font-extrabold tracking-tight">{providerName[s.from]}</h3>
+                <p className="mt-1.5 max-w-sm font-semibold">{s.reads}</p>
+                <p className="mt-1.5 max-w-md text-[15px]">{s.how}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </section>
 
         <section className="bg-wash">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.3fr]">
-            <h2 className="display text-[clamp(2.2rem,5vw,3.9rem)]">It won’t make things up about you</h2>
-            <div className="space-y-8 text-lg leading-relaxed">
-              <p><strong>Missing details become questions.</strong> If your post says “great webinar” and nothing else, the draft asks what stood out. Answer in a few words and it rewrites around your answer.</p>
-              <p><strong>It learns how you sound.</strong> Your own posts set the vocabulary and rhythm. You can add notes, like “short sentences” or “never say leverage”.</p>
-              <p><strong>You choose how much to hand over.</strong> Write only when you ask, leave drafts waiting for you each morning, or publish by itself. Even then, a draft with an open question waits for you.</p>
+          <div className="mx-auto grid max-w-7xl gap-14 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.150fr] lg:items-center">
+            <div>
+              <h2 className={h2}>It asks. It doesn’t invent.</h2>
+              <p className="mt-6 text-lg leading-relaxed">When a detail is missing, the draft leaves a gap and asks you about it. Pick an answer and see the sentence appear.</p>
+              <p className="mt-4 text-lg leading-relaxed">Your own posts set the tone, so the article sounds like you wrote it.</p>
             </div>
+            <AskDemo />
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-36">
-          <h2 className="display text-[clamp(2.6rem,7.5vw,6rem)]">What did you do <Mark from="note">this week?</Mark></h2>
-          <Link href="/sign-up" className="btn-pen mt-10 min-h-13 px-7 text-base">Create your page</Link>
+        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <h2 className={`${h2} max-w-4xl`}>You decide how much to hand over</h2>
+          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            {[
+              { name: "Only when I ask", about: "Pick something you did and press a button.", show: <span className="rounded-full bg-pen px-5 py-2.5 font-semibold text-white">Write an article</span> },
+              { name: "Leave me drafts", about: "It checks daily. If something is worth telling, a draft waits for you.", show: <span className="w-full max-w-60 rounded-xl bg-white p-4 shadow-lg"><span className="block font-serif font-semibold">Write the timeline first</span><span className="hint">2 questions for you</span></span> },
+              { name: "Publish for me", about: "Finished articles go live by themselves. Any with an open question still wait.", show: <span className="flex items-center gap-2.5 rounded-xl bg-ink px-5 py-3.5 font-semibold text-white"><span className="size-2.5 rounded-full bg-[var(--github)]" />Published at 05:10</span> },
+            ].map((m, i) => (
+              <li key={m.name}>
+                <div className="flex h-44 items-center justify-center rounded-3xl p-5" style={{ background: `var(--${(["linkedin", "note", "github"] as const)[i]})` }} aria-hidden>{m.show}</div>
+                <h3 className="mt-5 text-xl font-bold tracking-tight">{m.name}</h3>
+                <p className="mt-1.5 text-soft">{m.about}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="bg-[var(--feed)]">
+          <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
+            <h2 className="display text-[clamp(3rem,9vw,7.5rem)]">What did you do this week?</h2>
+            <StartHere />
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 sm:px-8">
+      <footer className="on-dark bg-ink text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-10 sm:px-8">
           <Logo />
-          <p className="hint">Disconnect a source and the activity read from it is deleted.</p>
+          <p className="text-sm text-white/75">Disconnect a source and the activity read from it is deleted.</p>
         </div>
       </footer>
     </>
