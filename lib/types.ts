@@ -40,6 +40,8 @@ export type Portfolio = {
   experience: Experience[];
   education: Education[];
   links: Link[];
+  /** Set when the AI could not run: why, for the owner only. */
+  note?: string;
 };
 
 export type Gap = { question: string; answer: string };

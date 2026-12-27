@@ -32,6 +32,23 @@ async function spend(userId: string) {
   if (!rows.length) throw new UserError(`You’ve used today’s ${DAILY_LIMIT} writing requests. They reset at midnight UTC.`);
 }
 
+/** Says which setting stops the AI, so the owner knows what to fix. The full error stays in the server log. */
+function reason(e: unknown) {
+  // Requests that were retried arrive wrapped, with the real error inside.
+  const error = (e && typeof e === "object" && "lastError" in e ? e.lastError : e) as { statusCode?: number; message?: string; cause?: { responseBody?: string } } | undefined;
+  const status = error?.statusCode;
+  const text = `${error?.message ?? ""} ${error?.cause?.responseBody ?? ""}`;
+  if (status === 403 && /verif|payment|credit card/i.test(text)) return "The AI account needs a payment method. The site owner can add one in Vercel, under AI Gateway.";
+  if (status === 403 && /free/i.test(text)) return "The AI model this site uses isn’t part of Vercel’s free tier. The site owner can add credits in Vercel, under AI Gateway.";
+  if (status === 402) return "The AI account is out of credits or reached its budget. The site owner can add credits in Vercel, under AI Gateway.";
+  if (status === 403) return "The AI account isn’t allowed to use this model. The site owner can check AI Gateway in Vercel.";
+  // The AI library drops the status from sign-in failures, so those are recognised by their text.
+  if (status === 401 || /unauthenticated/i.test(text)) return "The AI account didn’t accept this site’s sign-in. The site owner can check AI Gateway in Vercel.";
+  if (status === 404) return "The AI model set for this site doesn’t exist. The site owner can check the AI_MODEL setting.";
+  if (status === 429) return "The AI service is getting too many requests. Try again in a few minutes.";
+  return "The writing service didn’t answer properly. Try again in a minute.";
+}
+
 async function ask<T>(userId: string, schemaFor: z.ZodType<T>, instructions: string, prompt: string): Promise<T> {
   if (!aiReady()) throw new UserError("Writing is off until an AI key is added. Set AI_GATEWAY_API_KEY and restart.");
   await spend(userId);
@@ -46,7 +63,7 @@ async function ask<T>(userId: string, schemaFor: z.ZodType<T>, instructions: str
     return output;
   } catch (e) {
     console.error("AI request failed:", e);
-    throw new UserError("The writing service didn’t answer properly. Nothing was changed. Try again in a minute.");
+    throw new UserError(reason(e));
   }
 }
 

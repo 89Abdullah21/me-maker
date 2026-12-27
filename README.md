@@ -135,7 +135,7 @@ You don't need to set up a database: a local one is created in `.data`. To turn 
 
 Vercel applies settings only to new deployments, so redeploy after changing one. If something required is missing, the sign-in page names it.
 
-Writing is billed to your Vercel account. `AI_DAILY_LIMIT` caps requests per person per day (20 by default), `AI_SITE_DAILY_LIMIT` caps everyone together (300 by default), and `AI_MODEL` switches models. Every option is explained in [`.env.example`](.env.example).
+Writing needs [AI Gateway credits](https://vercel.com/docs/ai-gateway/pricing) and is billed to your Vercel account. Without them, portfolios are laid out in the person’s own words and the page says why. `AI_DAILY_LIMIT` caps requests per person per day (20 by default), `AI_SITE_DAILY_LIMIT` caps everyone together (300 by default), and `AI_MODEL` switches models. Every option is explained in [`.env.example`](.env.example).
 
 ## Under the hood
 

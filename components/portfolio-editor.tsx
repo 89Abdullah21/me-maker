@@ -78,6 +78,11 @@ export function PortfolioEditor({ portfolio, theme: savedTheme, published, url, 
         </div>
       </div>
       <Notice message={message} className="mt-5" />
+      {portfolio.note && (
+        <p className="mt-5 max-w-2xl rounded-2xl bg-[var(--feed)] px-5 py-4">
+          <strong>This page uses your own words, because the AI couldn’t run.</strong> {portfolio.note} Then press Rebuild to have the headline, bio and descriptions written for you.
+        </p>
+      )}
 
       <div className="panel mt-8 space-y-12">
         <fieldset>

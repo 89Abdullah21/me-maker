@@ -158,11 +158,11 @@ export async function setHidden(activityId: string, hidden: boolean) {
 // ---------- Portfolio ----------
 
 export async function build() {
-  return run(async ({ user }) => {
+  return run(async ({ user, profile }) => {
     const any = await db.query.activity.findFirst({ where: eq(schema.activity.userId, user.id) });
     const source = await db.query.source.findFirst({ where: eq(schema.source.userId, user.id) });
     if (!any && !source) throw new UserError("Connect a source or add a note first, so there’s something to build from.");
-    const { portfolio, usedAi } = await buildPortfolio(user);
+    const { portfolio, usedAi } = await buildPortfolio(user, Boolean(profile.portfolio));
     await db.update(schema.profile).set({ portfolio, portfolioBuiltAt: new Date() }).where(eq(schema.profile.userId, user.id));
     return { usedAi };
   }, true);

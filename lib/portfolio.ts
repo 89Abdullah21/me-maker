@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
-import { aiReady, draftPortfolio } from "./ai";
+import { aiReady, draftPortfolio, UserError } from "./ai";
 import { db, schema } from "./db";
 import type { Activity } from "./db/schema";
 import { clip, firstLine, httpUrl } from "./text";
@@ -29,7 +29,8 @@ function evidence(a: Activity): Evidence {
   return { provider: a.provider, title: clip(a.title, 120), url: httpUrl(a.url), date };
 }
 
-export async function buildPortfolio(user: { id: string; name: string }): Promise<{ portfolio: Portfolio; usedAi: boolean }> {
+/** With `mustSucceed`, a failed AI request is an error. Otherwise the person still gets a page, in their own words. */
+export async function buildPortfolio(user: { id: string; name: string }, mustSucceed: boolean): Promise<{ portfolio: Portfolio; usedAi: boolean }> {
   const [sources, recent, solid] = await Promise.all([
     db.query.source.findMany({ where: eq(schema.source.userId, user.id) }),
     db.query.activity.findMany({
@@ -49,8 +50,13 @@ export async function buildPortfolio(user: { id: string; name: string }): Promis
     name, location: facts.location ?? "", experience: facts.experience ?? [], education: facts.education ?? [], links: facts.links ?? [],
   };
 
-  if (aiReady()) {
-    const d = await draftPortfolio(user.id, name, facts, activities);
+  let note: string | undefined;
+  const d = aiReady() ? await draftPortfolio(user.id, name, facts, activities).catch((e) => {
+    if (mustSucceed || !(e instanceof UserError)) throw e;
+    note = e.message;
+    return null;
+  }) : null;
+  if (d) {
     return {
       usedAi: true,
       portfolio: {
@@ -62,7 +68,7 @@ export async function buildPortfolio(user: { id: string; name: string }): Promis
     };
   }
 
-  // Without an AI key, lay out the person's own words as they are.
+  // Without AI, lay out the person's own words as they are.
   const oneParagraph = (a: Activity) => clip(a.body.split("\n").find((l) => l.trim() && !/^(README|Main language|Topics|Stars):/.test(l)) ?? "", 240);
   const mentions = (skill: string) => {
     const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu");
@@ -72,7 +78,7 @@ export async function buildPortfolio(user: { id: string; name: string }): Promis
   return {
     usedAi: false,
     portfolio: {
-      ...base,
+      ...base, note,
       headline: facts.headline ?? "",
       bio: facts.summary ?? "",
       skills: (facts.skills ?? []).map((s) => ({ name: s, evidence: mentions(s) })).sort((a, b) => b.evidence.length - a.evidence.length).slice(0, 14),
