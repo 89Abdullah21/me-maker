@@ -1,9 +1,9 @@
 /** Rename the product here. The logo, titles and copy all read from this file. */
 export const site = {
-  name: "Afterword",
+  name: "me-maker",
   tagline: "You did the work. Here’s the write-up.",
   description:
-    "Afterword turns your LinkedIn posts, GitHub projects, certificates and notes into a portfolio, then keeps it alive with articles about what you do.",
+    "me-maker turns your LinkedIn posts, GitHub projects, certificates and notes into a portfolio, then keeps it alive with articles about what you do.",
 };
 
 export function siteUrl() {

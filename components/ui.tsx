@@ -10,10 +10,16 @@ export function Mark({ from, children, className = "" }: { from: Provider; child
   return <span className={`mark ${className}`} style={ink(from)}>{children}</span>;
 }
 
+/** Highlights the first half of a hyphenated name, so it reads "me", hyphen, "maker". */
+export function Wordmark() {
+  const [first, ...rest] = site.name.split("-");
+  return <span className="whitespace-nowrap"><Mark from="feed">{first}</Mark>{rest.length > 0 && <span className="ml-[0.1em]">-{rest.join("-")}</span>}</span>;
+}
+
 export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="text-xl font-extrabold tracking-[-0.03em]">
-      <Mark from="feed">{site.name}</Mark>
+      <Wordmark />
     </Link>
   );
 }
