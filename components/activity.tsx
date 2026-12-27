@@ -85,7 +85,7 @@ export function ActivityList({ items, canWrite, canRefresh, total }: { items: It
         <h2 className="text-xl font-bold tracking-tight">Activity</h2>
         {canRefresh && (
           <button className="btn-text" disabled={pending} onClick={() => act("refresh", refresh, (r) =>
-            [r.added ? `${r.added} new.` : "Nothing new.", r.drafted && "A draft is waiting for you.", r.failed && `${r.failed} source${r.failed > 1 ? "s" : ""} couldn’t be read. See Sources.`].filter(Boolean).join(" "))}>
+            [r.total === 0 ? "Already checked in the last 10 minutes." : r.added ? `${r.added} new.` : "Nothing new.", r.drafted && "A draft is waiting for you.", r.failed && `${r.failed} source${r.failed > 1 ? "s" : ""} couldn’t be read. See Sources.`].filter(Boolean).join(" "))}>
             {busy === "refresh" ? "Checking…" : "Check for new activity"}
           </button>
         )}

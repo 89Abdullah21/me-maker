@@ -76,8 +76,10 @@ export async function syncSource(source: Source): Promise<{ added: number; error
   }
 }
 
-export async function syncUser(userId: string) {
-  const sources = await db.query.source.findMany({ where: and(eq(schema.source.userId, userId), eq(schema.source.mode, "live")) });
+/** With a cooldown, sources read more recently than that are left alone. */
+export async function syncUser(userId: string, cooldownMs = 0) {
+  const live = await db.query.source.findMany({ where: and(eq(schema.source.userId, userId), eq(schema.source.mode, "live")) });
+  const sources = live.filter((s) => !s.lastSyncedAt || Date.now() - s.lastSyncedAt.getTime() >= cooldownMs);
   const results = await Promise.all(sources.map(syncSource));
   return { added: results.reduce((n, r) => n + r.added, 0), failed: results.filter((r) => r.error).length, total: sources.length };
 }

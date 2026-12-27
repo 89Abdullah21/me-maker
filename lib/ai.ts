@@ -9,6 +9,8 @@ import { providerName, type Facts, type Gap } from "./types";
 
 const MODEL = process.env.AI_MODEL || "anthropic/claude-opus-5.6";
 const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 20;
+// Everyone together. Sign-up is open, so the per-person limit alone would not cap the bill.
+const SITE_DAILY_LIMIT = Number(process.env.AI_SITE_DAILY_LIMIT) || 300;
 
 /** On Vercel the gateway authenticates with the deployment's own identity, so no key is needed there. */
 export const aiReady = () => Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL);
@@ -18,6 +20,8 @@ export class UserError extends Error {}
 
 async function spend(userId: string) {
   const today = new Date().toISOString().slice(0, 10);
+  const [site] = await db.select({ used: sql<number>`coalesce(sum(${schema.aiUsage.count}), 0)::int` }).from(schema.aiUsage).where(eq(schema.aiUsage.day, today));
+  if (site.used >= SITE_DAILY_LIMIT) throw new UserError("Writing is paused for today: the site reached its daily limit. It starts again at midnight UTC.");
   const rows = await db.insert(schema.aiUsage).values({ userId, day: today, count: 1 })
     .onConflictDoUpdate({
       target: [schema.aiUsage.userId, schema.aiUsage.day],

@@ -135,7 +135,7 @@ You don't need to set up a database: a local one is created in `.data`. To turn 
 
 Vercel applies settings only to new deployments, so redeploy after changing one. If something required is missing, the sign-in page names it.
 
-Writing is billed to your Vercel account. `AI_DAILY_LIMIT` caps requests per person per day (20 by default), and `AI_MODEL` switches models. Every option is explained in [`.env.example`](.env.example).
+Writing is billed to your Vercel account. `AI_DAILY_LIMIT` caps requests per person per day (20 by default), `AI_SITE_DAILY_LIMIT` caps everyone together (300 by default), and `AI_MODEL` switches models. Every option is explained in [`.env.example`](.env.example).
 
 ## Under the hood
 
@@ -154,7 +154,8 @@ After changing `lib/db/schema.ts`, run `npm run db:generate` and commit the new 
 
 ## Still to do
 
-- [ ] Password reset and email verification, which need an email service
+- [ ] Password reset and email verification, which need an email service. Until then, anyone can sign up with an address they don’t own
+- [ ] GitHub sign-in keys, so people can only connect a GitHub account that is theirs
 - [ ] Privacy policy and terms, which Google and LinkedIn both ask for
 
 ---

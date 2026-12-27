@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, gte, inArray, like } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { aiReady, UserError, writeArticle } from "@/lib/ai";
@@ -38,11 +38,22 @@ const readable = (e: unknown) => new UserError(e instanceof Error ? e.message : 
 
 // ---------- Sources ----------
 
+const MAX_SOURCES = 12;
+const MAX_NOTES_PER_DAY = 50;
+const REFRESH_COOLDOWN_MS = 10 * 60_000;
+
+/** Each live source is fetched daily, so the number per person is bounded. */
+async function roomForSource(userId: string) {
+  const [have] = await db.select({ n: count() }).from(schema.source).where(eq(schema.source.userId, userId));
+  if (have.n >= MAX_SOURCES) throw new UserError(`You’ve connected ${MAX_SOURCES} sources, which is the limit. Disconnect one to add another.`);
+}
+
 export async function connectGithub(username: string) {
   return run(async ({ user }) => {
     if (oauthConfig("github")) throw new UserError("Sign in with GitHub to connect it.");
     const name = username.trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
     if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(name)) throw new UserError("Enter a GitHub username, like octocat.");
+    await roomForSource(user.id);
     const data = await readGithub(name).catch((e) => { throw readable(e); });
     const source = await saveSource({ userId: user.id, provider: "github", label: data.label, mode: "live", facts: data.facts });
     await db.update(schema.source).set({ lastSyncedAt: new Date() }).where(eq(schema.source.id, source.id));
@@ -53,6 +64,7 @@ export async function connectGithub(username: string) {
 export async function connectFeed(address: string) {
   return run(async ({ user }) => {
     if (!address.trim()) throw new UserError("Enter the address of your blog or feed.");
+    await roomForSource(user.id);
     const data = await readFeed(address).catch((e) => {
       throw e instanceof TypeError ? new UserError("That doesn’t look like a web address.") : readable(e);
     });
@@ -98,7 +110,8 @@ export async function disconnect(sourceId: string) {
 
 export async function refresh() {
   return run(async ({ user, profile }) => {
-    const synced = await syncUser(user.id);
+    // Pressing the button repeatedly must not use up the shared request allowance of GitHub and others.
+    const synced = await syncUser(user.id, REFRESH_COOLDOWN_MS);
     let drafted = false;
     // The sync already succeeded, so a failed draft must not be reported as a failed sync.
     if (synced.added && aiReady()) drafted = Boolean(await runAutopilot(user, profile).catch(() => null));
@@ -119,6 +132,10 @@ export async function capture(input: z.infer<typeof captureInput>) {
     const { text, url, provider } = captureInput.parse(input);
     const link = httpUrl(url);
     if (url && !link) throw new UserError("The link needs to start with https://");
+    const [today] = await db.select({ n: count() }).from(schema.activity).where(and(
+      eq(schema.activity.userId, user.id), like(schema.activity.externalId, "captured:%"), gte(schema.activity.createdAt, new Date(Date.now() - 86400_000)),
+    ));
+    if (today.n >= MAX_NOTES_PER_DAY) throw new UserError(`That’s ${MAX_NOTES_PER_DAY} notes in a day, which is the limit. Try again tomorrow.`);
     const [row] = await db.insert(schema.activity).values({
       userId: user.id, provider, kind: provider === "note" ? "note" : "post", externalId: `captured:${crypto.randomUUID()}`,
       title: firstLine(text), body: text, url: link, occurredAt: new Date(),
