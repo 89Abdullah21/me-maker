@@ -65,7 +65,7 @@ export function PortfolioEditor({ portfolio, theme: savedTheme, published, url, 
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="display text-4xl sm:text-5xl">Portfolio</h1>
-          <p className="mt-3 text-soft">{published ? <>Public at <a className="btn-text min-h-0 break-all" href={`/@${handle}`}>{url.replace(/^https?:\/\//, "")}</a></> : "Only you can see this until you publish it."}</p>
+          <p className="mt-3 text-soft">{published ? <>Public at <a className="btn-text min-h-0 break-all" href={`/@${handle}`}>{url.replace(/^https?:\/\//, "")}</a></> : <>Only you can see this until you publish it. <a className="btn-text min-h-0" href="/preview">Preview it</a></>}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <button className="btn-line" disabled={pending} onClick={() => confirm("Build again from your latest activity? This replaces the text and any edits on this page.") && buildIt()}>

@@ -1,8 +1,6 @@
 import "server-only";
-import { PGlite } from "@electric-sql/pglite";
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle as drizzlePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import { drizzle as drizzleLite } from "drizzle-orm/pglite";
 import { mkdirSync } from "node:fs";
 import { Pool } from "pg";
 import * as schema from "./schema";
@@ -23,6 +21,9 @@ function connect(): Db {
     throw new Error("DATABASE_URL is not set. Add a Postgres database to this Vercel project and redeploy.");
   }
   // No database configured: keep a real Postgres in the project folder.
+  // Loaded here and not at the top, so the live site never spends time on it.
+  const { PGlite } = require("@electric-sql/pglite") as typeof import("@electric-sql/pglite");
+  const { drizzle: drizzleLite } = require("drizzle-orm/pglite") as typeof import("drizzle-orm/pglite");
   mkdirSync(".data", { recursive: true });
   return drizzleLite(new PGlite(".data/pg"), { schema }) as unknown as Db;
 }

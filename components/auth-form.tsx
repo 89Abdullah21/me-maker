@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { FIRST_NOTE } from "@/components/landing";
+import { useEffect, useState } from "react";
+import { FIRST_NOTE } from "@/lib/first-note";
 import { authClient } from "@/lib/auth-client";
 
 export function AuthForm({ mode }: { mode: "in" | "up" }) {
@@ -11,6 +11,10 @@ export function AuthForm({ mode }: { mode: "in" | "up" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const up = mode === "up";
+
+  // This page is served as a fixed file, so it is the browser that sends signed-in visitors on.
+  const { data: session } = authClient.useSession();
+  useEffect(() => { if (session && !busy) router.replace("/dashboard"); }, [session, busy, router]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

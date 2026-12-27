@@ -6,7 +6,6 @@ import { connectFeed, connectGithub, disconnect, importFacebook, importLinkedIn 
 import { day } from "@/lib/text";
 import { providerName, type Provider, type Result } from "@/lib/types";
 import { Notice } from "./notice";
-import { readFacebookExport, readLinkedInExport } from "./read-export";
 import { SourceIcon } from "./glyph";
 import { useAction } from "./use-action";
 
@@ -28,7 +27,7 @@ export function Sources({ connected, oauth, notice }: { connected: Connected[]; 
               <p className="hint mt-2">Updates daily. LinkedIn only allows this for members in the European Economic Area. Everyone else can upload below.</p>
             </div>
           )}
-          <FileImport label="Upload LinkedIn export" read={readLinkedInExport} send={importLinkedIn} />
+          <FileImport label="Upload LinkedIn export" read={async (f) => (await import("./read-export")).readLinkedInExport(f)} send={importLinkedIn} />
           <details className="mt-4">
             <summary className="btn-text">How to get your export</summary>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-soft">
@@ -60,7 +59,7 @@ export function Sources({ connected, oauth, notice }: { connected: Connected[]; 
         </Row>
 
         <Row provider="facebook" connected={of("facebook")} about="Your own written posts.">
-          <FileImport label="Upload Facebook export" read={readFacebookExport} send={importFacebook} />
+          <FileImport label="Upload Facebook export" read={async (f) => (await import("./read-export")).readFacebookExport(f)} send={importFacebook} />
           <details className="mt-4">
             <summary className="btn-text">How to get your export</summary>
             <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-soft">

@@ -45,7 +45,7 @@ export default function Home() {
         </section>
       </div>
 
-      <main>
+      <main className="draw-later">
         <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
           <h2 className={`${h2} max-w-4xl`}>Two lines in. An article out.</h2>
           <div className="mt-10"><Demo /></div>

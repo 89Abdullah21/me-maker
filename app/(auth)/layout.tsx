@@ -1,14 +1,11 @@
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { Collage } from "@/components/collage";
 import { Logo } from "@/components/ui";
-import { getUser } from "@/lib/auth";
 import { missingSettings } from "@/lib/setup";
 
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  await connection();
+/** No per-visitor work here, so both pages are built once and served from the nearest location. */
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  // Settings are read when the site is built. Vercel rebuilds whenever they change.
   const missing = missingSettings();
-  if (!missing.length && (await getUser())) redirect("/dashboard");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.100fr]">
       <div className="px-5 py-5 sm:px-8">

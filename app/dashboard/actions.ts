@@ -8,6 +8,7 @@ import { requireProfile } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { buildPortfolio } from "@/lib/portfolio";
 import { articleFields, createPost, runAutopilot } from "@/lib/posts";
+import { refreshPublic } from "@/lib/public";
 import { readFeed } from "@/lib/sources/feed";
 import { readGithub } from "@/lib/sources/github";
 import { readLinkedIn, type LinkedInData } from "@/lib/sources/linkedin";
@@ -18,13 +19,16 @@ import type { Result } from "@/lib/types";
 
 type Me = Awaited<ReturnType<typeof requireProfile>>;
 
-/** Runs an action for the signed-in person and turns failures into messages they can act on. */
-async function run<T extends object>(fn: (me: Me) => Promise<T>): Promise<Result<T>> {
+/**
+ * Runs an action for the signed-in person and turns failures into messages they can act on.
+ * Pass `shown` when the action can change what visitors see, so the cached public pages are rebuilt.
+ */
+async function run<T extends object>(fn: (me: Me) => Promise<T>, shown = false): Promise<Result<T>> {
   const me = await requireProfile();
   try {
     const value = await fn(me);
     revalidatePath("/dashboard", "layout");
-    revalidatePath(`/@${me.profile.handle}`, "layout");
+    if (shown) refreshPublic();
     return { ok: true, ...value };
   } catch (e) {
     if (e instanceof UserError) return { ok: false, error: e.message };
@@ -116,7 +120,7 @@ export async function refresh() {
     // The sync already succeeded, so a failed draft must not be reported as a failed sync.
     if (synced.added && aiReady()) drafted = Boolean(await runAutopilot(user, profile).catch(() => null));
     return { ...synced, drafted };
-  });
+  }, true);
 }
 
 // ---------- Activity ----------
@@ -161,7 +165,7 @@ export async function build() {
     const { portfolio, usedAi } = await buildPortfolio(user);
     await db.update(schema.profile).set({ portfolio, portfolioBuiltAt: new Date() }).where(eq(schema.profile.userId, user.id));
     return { usedAi };
-  });
+  }, true);
 }
 
 const line = (max: number) => z.string().trim().max(max, `Keep that under ${max} characters.`);
@@ -190,7 +194,7 @@ export async function savePortfolio(input: z.infer<typeof portfolioInput>) {
     };
     await db.update(schema.profile).set({ portfolio, theme: v.theme }).where(eq(schema.profile.userId, user.id));
     return {};
-  });
+  }, true);
 }
 
 export async function setPublished(published: boolean) {
@@ -198,7 +202,7 @@ export async function setPublished(published: boolean) {
     if (published && !profile.portfolio) throw new UserError("Build your portfolio first.");
     await db.update(schema.profile).set({ published }).where(eq(schema.profile.userId, user.id));
     return {};
-  });
+  }, true);
 }
 
 // ---------- Articles ----------
@@ -243,7 +247,7 @@ export async function savePost(id: string, input: PostInput, status?: "draft" | 
       ...(status === "published" && !post.publishedAt ? { publishedAt: new Date() } : {}),
     }).where(eq(schema.post.id, post.id));
     return {};
-  });
+  }, true);
 }
 
 export async function rewrite(id: string, input: PostInput, request: string) {
@@ -263,7 +267,7 @@ export async function deletePost(id: string) {
   return run(async ({ user }) => {
     await db.delete(schema.post).where(and(eq(schema.post.id, id), eq(schema.post.userId, user.id)));
     return {};
-  });
+  }, true);
 }
 
 // ---------- Settings ----------
@@ -283,5 +287,5 @@ export async function saveSettings(input: z.infer<typeof settingsInput>) {
     }
     await db.update(schema.profile).set(v).where(eq(schema.profile.userId, user.id));
     return {};
-  });
+  }, true);
 }

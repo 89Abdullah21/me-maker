@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { db, schema } from "./db";
+import { refreshPublic } from "./public";
 import { missingSettings } from "./setup";
 import { slugify } from "./text";
 
@@ -16,7 +17,10 @@ const create = () => betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: { enabled: true, minPasswordLength: 8 },
-  user: { deleteUser: { enabled: true } },
+  // A deleted account's public page must not stay in the cache.
+  user: { deleteUser: { enabled: true, afterDelete: async () => refreshPublic() } },
+  // Most requests then read the session from a signed cookie instead of asking the database.
+  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
   rateLimit: { storage: "database" },
   plugins: [nextCookies()],
 });

@@ -9,6 +9,7 @@ const items = [
   ["/dashboard/writing", "Writing"], ["/dashboard/settings", "Settings"],
 ] as const;
 
+/** Tabs are fetched ahead of the click, so switching between them is instant. */
 export function DashNav() {
   const path = usePathname();
   return (
@@ -16,7 +17,7 @@ export function DashNav() {
       {items.map(([href, label]) => {
         const on = href === "/dashboard" ? path === href : path.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={on ? "page" : undefined}
+          <Link key={href} href={href} prefetch aria-current={on ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold ${on ? "bg-[var(--feed)] text-ink" : "text-white/80 hover:text-white"}`}>
             {label}
           </Link>

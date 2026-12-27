@@ -4,8 +4,9 @@ import { site, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // Sans is for the interface and raw material. Serif is only for finished writing.
-const sans = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-schibsted" });
-const serif = Literata({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-literata" });
+// Only the interface font is fetched up front. Other alphabets and the reading font load when a page needs them.
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
+const serif = Literata({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-literata", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

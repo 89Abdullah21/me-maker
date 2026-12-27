@@ -1,13 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { deletePost, rewrite, savePost, type PostInput } from "@/app/dashboard/actions";
 import type { Evidence } from "@/lib/types";
-import { Markdown } from "./markdown";
 import { Notice } from "./notice";
 import { EvidenceList } from "./ui";
 import { useAction } from "./use-action";
+
+// Only needed for the preview, so it is fetched when the preview is first opened.
+const Markdown = dynamic(() => import("./markdown").then((m) => m.Markdown), { loading: () => <p className="text-soft">Loading preview…</p> });
 
 type Props = { post: PostInput & { id: string; status: "draft" | "published" }; href: string; from: Evidence[]; ai: boolean };
 

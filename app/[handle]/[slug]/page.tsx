@@ -7,6 +7,10 @@ import { day, readingMinutes } from "@/lib/text";
 
 type Props = { params: Promise<{ handle: string; slug: string }> };
 
+// Cached like the portfolio page. See refreshPublic().
+export const revalidate = 3600;
+export function generateStaticParams() { return []; }
+
 async function load(params: Props["params"]) {
   const { handle, slug } = await params;
   const person = await findPerson(handle);

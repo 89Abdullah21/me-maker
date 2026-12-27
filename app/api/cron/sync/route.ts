@@ -3,6 +3,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { aiReady } from "@/lib/ai";
 import { db, schema } from "@/lib/db";
 import { runAutopilot } from "@/lib/posts";
+import { refreshPublic } from "@/lib/public";
 import { syncUser } from "@/lib/sync";
 
 export const maxDuration = 300;
@@ -44,5 +45,7 @@ export async function GET(req: Request) {
       }
     }
   }));
+  // Autopilot may have published something.
+  if (result.articles) refreshPublic();
   return Response.json(result);
 }

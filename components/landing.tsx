@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Provider, Theme } from "@/lib/types";
 import { SourceIcon } from "./glyph";
 import { Mark, SourceTag } from "./ui";
+import { FIRST_NOTE } from "@/lib/first-note";
 
 const looks: { id: Theme; name: string }[] = [{ id: "paper", name: "Paper" }, { id: "night", name: "Night" }, { id: "blueprint", name: "Blueprint" }];
 const skills: { name: string; from: Provider; date: string; proof: string }[] = [
@@ -85,7 +86,6 @@ export function AskDemo() {
   );
 }
 
-export const FIRST_NOTE = "me-maker:first-note";
 
 /** Lets a visitor start writing before signing up. The note waits in their browser, not on our server. */
 export function StartHere() {

@@ -8,7 +8,7 @@ import { day } from "@/lib/text";
 import { providerName, type Provider } from "@/lib/types";
 import { Notice } from "./notice";
 import { SourceIcon } from "./glyph";
-import { FIRST_NOTE } from "./landing";
+import { FIRST_NOTE } from "@/lib/first-note";
 import { useAction } from "./use-action";
 
 type CaptureFrom = "note" | "linkedin" | "facebook";

@@ -1,14 +1,14 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { cache } from "react";
-import { getUser } from "./auth";
 import { db, schema } from "./db";
 
 function decode(s: string) {
   try { return decodeURIComponent(s); } catch { return s; }
 }
 
-/** Finds the page behind /@handle. Owners can preview theirs before it is published. */
+/** Finds the page behind /@handle. */
 export const findPerson = cache(async (segment: string) => {
   const raw = decode(segment);
   if (!raw.startsWith("@")) return null;
@@ -18,8 +18,12 @@ export const findPerson = cache(async (segment: string) => {
   return { profile, name: profile.portfolio?.name || owner?.name || profile.handle };
 });
 
-export async function mayView(profile: { userId: string; published: boolean }) {
-  return profile.published || (await getUser())?.id === profile.userId;
+/**
+ * Public pages and articles are kept in a cache so visitors get them instantly.
+ * Call this after anything that changes what visitors see. It clears every public page, which keeps it simple and never leaves a private page visible.
+ */
+export function refreshPublic() {
+  revalidatePath("/[handle]", "layout");
 }
 
 export const publishedPosts = cache((userId: string, limit = 50) => db.query.post.findMany({

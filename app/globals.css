@@ -68,6 +68,8 @@
   .panel { @apply rounded-3xl bg-white p-5 sm:p-8; }
   .rise { animation: rise 380ms ease-out both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  /* Landing sections below the first screen are drawn as they come near, so the top of the page appears sooner. */
+  .draw-later > section { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
   .prose { @apply font-serif text-[1.1875rem] leading-[1.7]; }
   .prose > * + * { margin-top: 1.15em; }
